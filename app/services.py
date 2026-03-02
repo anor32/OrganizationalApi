@@ -1,9 +1,8 @@
 from sqlalchemy import select, update
-
-from app.schemas import DepartmentPostSchema, DepartmentSchema, EmployerPostSchema, \
-     DepartmentEmployeeSchema, DepartmentChildrenSchema, FullDepartmentGetSchema
+from app.schemas import  DepartmentPostSchema, EmployerPostSchema, \
+    DepartmentEmployeeSchema, DepartmentChildrenSchema, FullDepartmentGetSchema, DepartmentPatchSchema
 from app.settings.db_conn import engine
-from sqlalchemy.orm import sessionmaker, selectinload
+from sqlalchemy.orm import sessionmaker
 from app.models import Department, Employee
 from collections import deque
 
@@ -24,7 +23,7 @@ class Controller:
             return False
         return department
 
-    def create_department(self, data: DepartmentPostSchema) -> DepartmentSchema | str:
+    def create_department(self, data: DepartmentPostSchema) -> DepartmentPostSchema | str:
         with sessionmaker(engine=engine) as session:
             dto_model = data.model_dump()
             department = Department(**dto_model)
@@ -35,10 +34,10 @@ class Controller:
                 if error:
                     return error
             session.commit()
-        department_dict = DepartmentSchema.model_validate(department)
+        department_dict = DepartmentPostSchema.model_validate(department)
         return department_dict
 
-    def create_employer_in_dep(self, id, data: EmployerPostSchema) -> Employee | str:
+    def create_employer_in_dep(self, id, data: EmployerPostSchema) -> EmployerPostSchema | str:
         with sessionmaker(engine=engine) as session:
             department = self.__search_department(session, id)
             if not department:
@@ -46,7 +45,8 @@ class Controller:
             data['department_id'] = department
             employer = Employee(**data.model_dump())
             session.add(employer)
-            return employer
+            employer_dict = EmployerPostSchema.model_validate(employer)
+            return employer_dict
 
     def get_department(self, id, depth=1, include_employees=True) -> FullDepartmentGetSchema | str:
         employees = []
@@ -81,19 +81,23 @@ class Controller:
 
 
 
-    def update_department(self, department_id, data:DepartmentSchema):
+    def update_department(self, department_id, data:DepartmentPatchSchema) -> DepartmentPostSchema | str:
         dto_model = data.model_dump()
         with sessionmaker(engine=engine) as session:
             department = self.__search_department(session, department_id)
+
             if not department:
                 return 'not found'
             if dto_model['parent_id']:
+                search_error = self.__search_department(session, dto_model['parent_id'])
                 error = self.__valid_parent_id(dto_model, dto_model['parent_id'], session)
-                if error:
-                    return error
+                if error and search_error:
+                    return "Bad request"
             for key, value in dto_model.items():
                 setattr(department, key, value)
             session.commit()
+            depart_dict = DepartmentPostSchema.model_validate(department)
+        return depart_dict
 
     def delete_department(self, department_id,mode: str,reassign_to_department_id= None):
         with sessionmaker(engine=engine) as session:
