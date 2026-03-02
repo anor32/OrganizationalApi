@@ -25,6 +25,8 @@ class Employee(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     department_id: Mapped[int] = mapped_column(ForeignKey('departments.id'),ondelete='CASCADE')
     department: Mapped['Department'] = relationship(back_populates='employers',uselist=False)
+    full_name: Mapped[str]
+    position: Mapped[str]
     hired_at: datetime = mapped_column(default=None,nullable=True)
     created_at: datetime = mapped_column(default=datetime.now())
 
