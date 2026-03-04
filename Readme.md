@@ -1,4 +1,4 @@
-```markdown
+
 # Проект в рамках тестового задания
 ## Organization API
 
