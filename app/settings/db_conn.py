@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 
 load_dotenv()
 def get_db_url():
-    SQL_DB_URL = (f"postgresql+asyncpg://{os.getenv('POSTGRESQL_USER')}"
+    SQL_DB_URL = (f"postgresql://{os.getenv('POSTGRESQL_USER')}"
                    f":{os.getenv('POSTGRESQL_PASSWORD')}"
                    f"@{os.getenv('POSTGRESQL_HOST')}:"
                   f"{os.getenv('POSTGRESQL_PORT')}"

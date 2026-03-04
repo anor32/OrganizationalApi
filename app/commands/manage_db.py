@@ -12,7 +12,7 @@ system_engine = create_engine(
         f"postgresql://"
         f"{os.getenv('POSTGRESQL_USER')}"
         f":{os.getenv('POSTGRESQL_PASSWORD')}"
-        f"@localhost:"
+        f"@{os.getenv('POSTGRESQL_HOST')}:"
         f"5432/postgres",
     isolation_level="AUTOCOMMIT"  # ← ВАЖНО! Отключаем транзакции
 )

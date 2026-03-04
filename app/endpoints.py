@@ -8,6 +8,11 @@ from app.services import Controller
 
 app = FastAPI()
 contr = Controller()
+
+
+@app.get('/')
+async def root():
+    return {'message': 'connection is ok'}
 @app.post("/departments/")
 async def create_depart(body: DepartmentPostSchema)->DepartmentPostSchema:
     depart = contr.create_department(body)
